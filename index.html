@@ -3,225 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BAC Card 8835 — Spend Tracker</title>
+  <title>BAC Card •••• 8835 — Spend Tracker</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162033;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
       --accent: #38bdf8;
-      --ok: #22c55e;
+      --accent-hover: #0ea5e9;
+      --accent-2: #818cf8;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --ok: #10b981;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-    }
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
+      line-height: 1.5;
       padding: 24px 16px 64px;
     }
-    header {
+    .container { max-width: 1160px; margin: 0 auto; }
+    .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 16px;
+      margin-bottom: 10px;
     }
-    h1 { margin: 0; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     select, input, button {
       background: var(--card);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--card-border);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-size: 0.92rem;
     }
     button {
       background: var(--accent);
-      color: #062033;
+      color: #06131f;
       font-weight: 600;
       border: none;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    button.secondary {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #statusMsg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      min-height: 20px;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
     }
-    .card-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
       margin-bottom: 6px;
     }
-    .big-num {
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-bottom: 8px;
+    .card-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
-    .bar-bg {
-      height: 10px;
-      background: var(--card-2);
+    .cycle-pill {
+      font-size: 0.76rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .amount-big { font-size: 2rem; font-weight: 700; margin-bottom: 10px; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0 6px;
+      margin-bottom: 8px;
     }
-    .bar-fill {
+    .progress-fill {
       height: 100%;
       width: 0%;
       background: var(--ok);
-      transition: width 0.25s ease;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
     }
-    .bar-fill.warn { background: var(--warn); }
-    .bar-fill.danger { background: var(--danger); }
-    .meta-row {
+    .progress-meta {
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .visuals-section {
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 10px;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 118px;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+    @media (max-width: 600px) {
+      .chart-row {
+        grid-template-columns: 92px 1fr 98px;
+        gap: 8px;
+      }
+    }
+    .chart-label {
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chart-track {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chart-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .chart-fill.crc { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+    .chart-fill.usd { background: linear-gradient(90deg, #34d399, #059669); }
+    .chart-fill.highlight { background: linear-gradient(90deg, #a78bfa, #6366f1); }
+    .chart-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+    }
     .limits-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 12px 0 16px;
     }
     .field label {
       display: block;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .field input { width: 100%; }
     .table-wrap {
-      overflow-x: auto;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow-x: auto;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
-      padding: 10px 12px;
+      padding: 12px 14px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--card-border);
       white-space: nowrap;
     }
     th {
-      color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
-      background: var(--card-2);
-    }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .status {
-      font-size: 0.88rem;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 14px;
+      background: #0f172a;
     }
+    tr:last-child td { border-bottom: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <div class="container">
+    <div class="header">
       <div>
-        <h1>BAC Card •••• <span id="cardNum">8835</span></h1>
-        <div class="sub">Monthly &amp; Quarterly Spend Tracker + Limit Alarms</div>
+        <h1 class="title">BAC Card •••• 8835</h1>
+        <p class="subtitle">Billing cycle resets every month on Day 15 (15th → 14th)</p>
       </div>
       <div class="controls">
-        <select id="periodType">
-          <option value="month" selected>Filter by Month</option>
-          <option value="quarter">Filter by Quarter</option>
-          <option value="all">All Transactions</option>
+        <select id="yearFilter" aria-label="Filter by Year">
+          <option value="ALL">All Years</option>
         </select>
-        <select id="periodValue"></select>
-        <button id="refreshBtn" class="secondary">Refresh</button>
+        <select id="monthFilter" aria-label="Filter by Month">
+          <option value="ALL">All Months</option>
+        </select>
+        <select id="currencyFilter" aria-label="Filter by Currency">
+          <option value="ALL">All Currencies</option>
+          <option value="CRC">CRC</option>
+          <option value="USD">USD</option>
+        </select>
+        <button id="refreshBtn" type="button">Refresh</button>
       </div>
-    </header>
+    </div>
 
-    <div id="statusMsg" class="status">Loading transactions...</div>
+    <div id="statusMsg">Initializing...</div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-title">CRC Spend (<span id="crcPeriodLabel">Current Month</span>)</div>
-        <div class="big-num" id="crcTotal">₡0.00</div>
-        <div class="bar-bg"><div id="crcBar" class="bar-fill"></div></div>
-        <div class="meta-row">
+        <div class="card-header">
+          <span class="card-label">CRC Spend</span>
+          <span id="crcCycleBadge" class="cycle-pill">Cycle: All</span>
+        </div>
+        <div id="crcTotal" class="amount-big">₡0.00</div>
+        <div class="progress-track"><div id="crcBar" class="progress-fill"></div></div>
+        <div class="progress-meta">
           <span id="crcLimitText">Limit: None</span>
           <span id="crcPctText">0%</span>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">USD Spend (<span id="usdPeriodLabel">Current Month</span>)</div>
-        <div class="big-num" id="usdTotal">$0.00</div>
-        <div class="bar-bg"><div id="usdBar" class="bar-fill"></div></div>
-        <div class="meta-row">
+        <div class="card-header">
+          <span class="card-label">USD Spend</span>
+          <span id="usdCycleBadge" class="cycle-pill">Cycle: All</span>
+        </div>
+        <div id="usdTotal" class="amount-big">$0.00</div>
+        <div class="progress-track"><div id="usdBar" class="progress-fill"></div></div>
+        <div class="progress-meta">
           <span id="usdLimitText">Limit: None</span>
           <span id="usdPctText">0%</span>
         </div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 18px;">
-      <div class="card-title">Spend Limit Alarms (0 = Disabled)</div>
+    <div class="visuals-section grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span id="weeklyChartTitle" class="section-title" style="margin-bottom:0;">Spend Per Week (Day 15 Cycle)</span>
+          <span id="weeklyChartSub" class="cycle-pill">All Cycles</span>
+        </div>
+        <div id="weeklyChartBody" class="chart-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span id="monthlyChartTitle" class="section-title" style="margin-bottom:0;">Spend Per Month (Day 15 Cycle)</span>
+          <span id="monthlyChartSub" class="cycle-pill">Selected Month Highlighted</span>
+        </div>
+        <div id="monthlyChartBody" class="chart-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-label">Spend Limit Alarms (0 = Disabled)</div>
       <div class="limits-grid">
         <div class="field">
-          <label for="mCRC">Monthly Limit (CRC)</label>
-          <input type="number" id="mCRC" min="0" step="1000" />
+          <label for="monthlyCrcInput">Cycle Limit (CRC)</label>
+          <input id="monthlyCrcInput" type="number" step="any" min="0" placeholder="0" />
         </div>
         <div class="field">
-          <label for="mUSD">Monthly Limit (USD)</label>
-          <input type="number" id="mUSD" min="0" step="10" />
+          <label for="monthlyUsdInput">Cycle Limit (USD)</label>
+          <input id="monthlyUsdInput" type="number" step="any" min="0" placeholder="0" />
         </div>
         <div class="field">
-          <label for="qCRC">Quarterly Limit (CRC)</label>
-          <input type="number" id="qCRC" min="0" step="5000" />
+          <label for="quarterlyCrcInput">Quarterly Limit (CRC)</label>
+          <input id="quarterlyCrcInput" type="number" step="any" min="0" placeholder="0" />
         </div>
         <div class="field">
-          <label for="qUSD">Quarterly Limit (USD)</label>
-          <input type="number" id="qUSD" min="0" step="25" />
+          <label for="quarterlyUsdInput">Quarterly Limit (USD)</label>
+          <input id="quarterlyUsdInput" type="number" step="any" min="0" placeholder="0" />
         </div>
       </div>
-      <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;">
-        <button id="saveLimitsBtn">Save Limits to Sheet</button>
-        <span id="saveMsg" class="sub"></span>
-      </div>
+      <button id="saveLimitsBtn" type="button">Save Limits to Sheet</button>
     </div>
 
     <div class="table-wrap">
@@ -233,7 +312,7 @@
             <th>Merchant</th>
             <th>Location</th>
             <th>Type</th>
-            <th class="num">Amount</th>
+            <th>Amount</th>
             <th>Auth</th>
             <th>Ref</th>
           </tr>
@@ -244,204 +323,483 @@
   </div>
 
   <script>
-    // Replace this string with your copied Apps Script Web app URL ending in /exec
+    // Replace with your deployed Google Apps Script Web App URL ending in /exec
     const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
-    let state = {
-      transactions: [],
-      limits: {}
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    let allTransactions = [];
+    let currentLimits = {
+      monthlyCrc: 0,
+      monthlyUsd: 0,
+      quarterlyCrc: 0,
+      quarterlyUsd: 0
     };
 
-    const periodTypeEl = document.getElementById("periodType");
-    const periodValueEl = document.getElementById("periodValue");
-    const statusMsgEl = document.getElementById("statusMsg");
-    const saveMsgEl = document.getElementById("saveMsg");
+    const statusEl = document.getElementById("statusMsg");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const saveLimitsBtn = document.getElementById("saveLimitsBtn");
+    const yearFilter = document.getElementById("yearFilter");
+    const monthFilter = document.getElementById("monthFilter");
+    const currencyFilter = document.getElementById("currencyFilter");
 
-    function getQuarterKey(dateStr) {
-      const [y, m] = dateStr.split("-").map(Number);
-      if (!y || !m) return "";
-      return `${y}-Q${Math.ceil(m / 3)}`;
+    function setStatus(text, isError = false) {
+      statusEl.textContent = text;
+      statusEl.style.color = isError ? "#f87171" : "#9ca3af";
     }
 
-    function getMonthKey(dateStr) {
-      const [y, m] = dateStr.split("-").map(Number);
-      if (!y || !m) return "";
-      return `${y}-${String(m).padStart(2, "0")}`;
+    function parseNumber(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[^0-9.-]+/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
     }
 
-    function formatMoney(currency, amount) {
-      const num = Number(amount || 0).toLocaleString("en-US", {
+    function normalizeCurrency(raw) {
+      const s = String(raw || "").trim().toUpperCase();
+      if (s.includes("USD") || s.includes("US$") || s === "$") return "USD";
+      if (s.includes("CRC") || s.includes("₡") || s.includes("COL")) return "CRC";
+      return s || "CRC";
+    }
+
+    function parseDateParts(rawDate) {
+      const d = String(rawDate || "").trim();
+      let y, m, day;
+
+      const isoMatch = d.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        y = parseInt(isoMatch[1], 10);
+        m = parseInt(isoMatch[2], 10);
+        day = parseInt(isoMatch[3], 10);
+      } else {
+        const dmyMatch = d.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dmyMatch) {
+          day = parseInt(dmyMatch[1], 10);
+          m = parseInt(dmyMatch[2], 10);
+          y = parseInt(dmyMatch[3], 10);
+        } else {
+          const dt = new Date(d);
+          if (Number.isNaN(dt.getTime())) return null;
+          y = dt.getFullYear();
+          m = dt.getMonth() + 1;
+          day = dt.getDate();
+        }
+      }
+
+      if (!y || !m || !day || m < 1 || m > 12 || day < 1 || day > 31) return null;
+      return { year: y, month: m, day };
+    }
+
+    // Cycle starts on Day 15 of a month and ends on Day 14 of the following month.
+    // Example: Dec 15, 2026 -> Jan 14, 2027 belongs to cycle "2026-12" (label: "Dec 15 Cycle").
+    function getCycleInfo(rawDate) {
+      const parts = parseDateParts(rawDate);
+      if (!parts) return null;
+
+      let cycleYear = parts.year;
+      let cycleMonth = parts.month;
+
+      if (parts.day < 15) {
+        cycleMonth -= 1;
+        if (cycleMonth < 1) {
+          cycleMonth = 12;
+          cycleYear -= 1;
+        }
+      }
+
+      const cycleKey = `${cycleYear}-${String(cycleMonth).padStart(2, "0")}`;
+      const shortMonth = MONTH_NAMES[cycleMonth - 1].slice(0, 3);
+      const cycleLabel = `${shortMonth} 15 (${cycleKey})`;
+
+      // Week 1 starts on Day 15 (Day 1 of budget):
+      // Days 15..21 = Week 1, Days 22..28 = Week 2, Days 29..4 = Week 3, Days 5..11 = Week 4, Days 12..14 = Week 5
+      let dayOffsetInCycle;
+      if (parts.day >= 15) {
+        dayOffsetInCycle = parts.day - 15; // 0..16
+      } else {
+        const prevMonth = parts.month === 1 ? 12 : parts.month - 1;
+        const prevYear = parts.month === 1 ? parts.year - 1 : parts.year;
+        const daysInPrevMonth = new Date(prevYear, prevMonth, 0).getDate();
+        dayOffsetInCycle = (daysInPrevMonth - 15 + 1) + (parts.day - 1);
+      }
+
+      const weekNum = Math.floor(dayOffsetInCycle / 7) + 1;
+      return {
+        year: String(cycleYear),
+        monthKey: String(cycleMonth).padStart(2, "0"),
+        monthName: MONTH_NAMES[cycleMonth - 1],
+        cycleKey,
+        cycleLabel,
+        weekNum,
+        weekLabel: `Week ${weekNum}`
+      };
+    }
+
+    function formatMoney(amount, currency) {
+      const symbol = currency === "USD" ? "$" : "₡";
+      return `${symbol}${Number(amount || 0).toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
-      });
-      return currency === "USD" ? `$${num}` : `₡${num}`;
+      })}`;
     }
 
-    function populatePeriodOptions() {
-      const type = periodTypeEl.value;
-      const now = new Date();
-      const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      const curQuarter = `${now.getFullYear()}-Q${Math.ceil((now.getMonth() + 1) / 3)}`;
+    function populateFilterDropdowns(txs) {
+      const prevYear = yearFilter.value || "ALL";
+      const prevMonth = monthFilter.value || "ALL";
 
-      const keys = new Set();
-      if (type === "month") keys.add(curMonth);
-      if (type === "quarter") keys.add(curQuarter);
+      const years = Array.from(
+        new Set(txs.map((tx) => getCycleInfo(tx.date ?? tx.fecha)?.year).filter(Boolean))
+      ).sort().reverse();
 
-      state.transactions.forEach(t => {
-        if (!t.date) return;
-        if (type === "month") keys.add(getMonthKey(t.date));
-        if (type === "quarter") keys.add(getQuarterKey(t.date));
-      });
+      yearFilter.innerHTML = '<option value="ALL">All Years</option>';
+      for (const y of years) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        yearFilter.appendChild(opt);
+      }
+      if (Array.from(yearFilter.options).some((o) => o.value === prevYear)) {
+        yearFilter.value = prevYear;
+      }
 
-      const sorted = Array.from(keys).filter(Boolean).sort().reverse();
-      periodValueEl.style.display = type === "all" ? "none" : "inline-block";
-      periodValueEl.innerHTML = sorted.map(k => `<option value="${k}">${k}</option>`).join("");
-
-      if (type === "month" && sorted.includes(curMonth)) periodValueEl.value = curMonth;
-      if (type === "quarter" && sorted.includes(curQuarter)) periodValueEl.value = curQuarter;
+      monthFilter.innerHTML = '<option value="ALL">All Months</option>';
+      for (let i = 0; i < 12; i++) {
+        const val = String(i + 1).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `${MONTH_NAMES[i]} (15th)`;
+        monthFilter.appendChild(opt);
+      }
+      if (Array.from(monthFilter.options).some((o) => o.value === prevMonth)) {
+        monthFilter.value = prevMonth;
+      }
     }
 
-    function updateBar(barEl, limitTextEl, pctTextEl, spent, limit, currency) {
-      const numLimit = Number(limit || 0);
-      if (numLimit <= 0) {
+    function updateProgressBar(barEl, limitTextEl, pctTextEl, total, limit, currency) {
+      if (!limit || limit <= 0) {
         barEl.style.width = "0%";
-        barEl.className = "bar-fill";
-        limitTextEl.textContent = "Limit: Disabled (0)";
-        pctTextEl.textContent = "—";
+        barEl.style.backgroundColor = "#10b981";
+        limitTextEl.textContent = "Limit: None";
+        pctTextEl.textContent = "0%";
         return;
       }
-      const pct = (spent / numLimit) * 100;
+      const pct = Math.max(0, (total / limit) * 100);
       barEl.style.width = `${Math.min(pct, 100)}%`;
-      barEl.className = "bar-fill" + (pct >= 100 ? " danger" : pct >= 80 ? " warn" : "");
-      limitTextEl.textContent = `Limit: ${formatMoney(currency, numLimit)}`;
-      pctTextEl.textContent = `${pct.toFixed(0)}%`;
+      if (pct >= 100) {
+        barEl.style.backgroundColor = "#ef4444";
+      } else if (pct >= 80) {
+        barEl.style.backgroundColor = "#f59e0b";
+      } else {
+        barEl.style.backgroundColor = "#10b981";
+      }
+      limitTextEl.textContent = `Limit: ${formatMoney(limit, currency)}`;
+      pctTextEl.textContent = `${pct.toFixed(1)}%`;
     }
 
-    function render() {
-      const type = periodTypeEl.value;
-      const selected = periodValueEl.value;
+    function renderBarChart(containerId, items, currency, highlightKey = "") {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
 
-      const filtered = state.transactions.filter(t => {
-        if (!t.date) return false;
-        if (type === "all") return true;
-        if (type === "month") return getMonthKey(t.date) === selected;
-        if (type === "quarter") return getQuarterKey(t.date) === selected;
-        return true;
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.style.color = "#9ca3af";
+        empty.style.fontSize = "0.85rem";
+        empty.textContent = "No spend data for this selection.";
+        container.appendChild(empty);
+        return;
+      }
+
+      const maxVal = Math.max(...items.map((it) => it.amount), 0);
+
+      for (const it of items) {
+        const row = document.createElement("div");
+        row.className = "chart-row";
+
+        const label = document.createElement("div");
+        label.className = "chart-label";
+        label.title = it.label;
+        label.textContent = it.label;
+
+        const track = document.createElement("div");
+        track.className = "chart-track";
+
+        const fill = document.createElement("div");
+        const pct = maxVal > 0 ? Math.min(100, (it.amount / maxVal) * 100) : 0;
+        const isHighlighted = highlightKey && it.key === highlightKey;
+        fill.className = `chart-fill ${isHighlighted ? "highlight" : currency === "USD" ? "usd" : "crc"}`;
+        fill.style.width = `${pct}%`;
+
+        const val = document.createElement("div");
+        val.className = "chart-val";
+        val.textContent = formatMoney(it.amount, currency);
+
+        track.appendChild(fill);
+        row.appendChild(label);
+        row.appendChild(track);
+        row.appendChild(val);
+        container.appendChild(row);
+      }
+    }
+
+    function renderVisuals(yearFilteredTxs, periodFilteredTxs, selectedYear, selectedMonth, selectedCurrency) {
+      const chartCurrency = selectedCurrency === "USD" ? "USD" : "CRC";
+      const monthNameLabel = selectedMonth !== "ALL" ? MONTH_NAMES[parseInt(selectedMonth, 10) - 1] : "All Months";
+      const yearLabel = selectedYear !== "ALL" ? selectedYear : "All Years";
+
+      // 1. Spend per week for the selected month/year cycle
+      const weekTotals = new Map([
+        [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]
+      ]);
+
+      for (const tx of periodFilteredTxs) {
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        if (cur !== chartCurrency) continue;
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        if (!info) continue;
+        const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
+        weekTotals.set(info.weekNum, (weekTotals.get(info.weekNum) || 0) + amt);
+      }
+
+      const weekItems = Array.from(weekTotals.entries())
+        .filter(([w, amt]) => w <= 4 || amt > 0)
+        .map(([w, amt]) => ({
+          key: String(w),
+          label: `Week ${w}`,
+          amount: amt
+        }));
+
+      document.getElementById("weeklyChartTitle").textContent =
+        `Spend Per Week (${chartCurrency})`;
+      document.getElementById("weeklyChartSub").textContent =
+        `${monthNameLabel} • ${yearLabel}`;
+      renderBarChart("weeklyChartBody", weekItems, chartCurrency);
+
+      // 2. Spend per month (Day 15 cycles) across the selected year (or all years)
+      const monthTotals = new Map();
+      for (const tx of yearFilteredTxs) {
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        if (cur !== chartCurrency) continue;
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        if (!info) continue;
+        const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
+        const key = selectedYear === "ALL" ? info.cycleKey : info.monthKey;
+        const label = selectedYear === "ALL" ? info.cycleLabel : `${info.monthName.slice(0, 3)} (15th)`;
+        const existing = monthTotals.get(key) || { key, label, amount: 0 };
+        existing.amount += amt;
+        monthTotals.set(key, existing);
+      }
+
+      const monthItems = Array.from(monthTotals.values()).sort((a, b) => a.key.localeCompare(b.key));
+      const highlightKey = selectedYear === "ALL" && selectedMonth !== "ALL"
+        ? undefined
+        : selectedMonth !== "ALL"
+          ? selectedMonth
+          : "";
+
+      document.getElementById("monthlyChartTitle").textContent =
+        `Spend Per Month (${chartCurrency})`;
+      document.getElementById("monthlyChartSub").textContent =
+        selectedMonth !== "ALL" ? `Selected: ${monthNameLabel}` : yearLabel;
+      renderBarChart("monthlyChartBody", monthItems, chartCurrency, highlightKey);
+    }
+
+    function renderDashboard() {
+      const selectedYear = yearFilter.value;
+      const selectedMonth = monthFilter.value;
+      const selectedCurrency = currencyFilter.value;
+
+      const yearFiltered = allTransactions.filter((tx) => {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        return selectedYear === "ALL" || (info && info.year === selectedYear);
       });
 
-      let crcSpent = 0;
-      let usdSpent = 0;
-      filtered.forEach(t => {
-        if (String(t.type).toUpperCase() === "COMPRA") {
-          if (t.currency === "CRC") crcSpent += Number(t.amount || 0);
-          if (t.currency === "USD") usdSpent += Number(t.amount || 0);
+      const periodFiltered = yearFiltered.filter((tx) => {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        const monthOk = selectedMonth === "ALL" || (info && info.monthKey === selectedMonth);
+        const curOk = selectedCurrency === "ALL" || cur === selectedCurrency;
+        return monthOk && curOk;
+      });
+
+      let crcSum = 0;
+      let usdSum = 0;
+      for (const tx of periodFiltered) {
+        const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        if (cur === "USD") {
+          usdSum += amt;
+        } else {
+          crcSum += amt;
         }
-      });
+      }
 
-      const labelText = type === "all" ? "All Time" : selected;
-      document.getElementById("crcPeriodLabel").textContent = labelText;
-      document.getElementById("usdPeriodLabel").textContent = labelText;
-      document.getElementById("crcTotal").textContent = formatMoney("CRC", crcSpent);
-      document.getElementById("usdTotal").textContent = formatMoney("USD", usdSpent);
+      document.getElementById("crcTotal").textContent = formatMoney(crcSum, "CRC");
+      document.getElementById("usdTotal").textContent = formatMoney(usdSum, "USD");
 
-      const mCRC = Number(state.limits.MONTHLY_LIMIT_CRC || 0);
-      const mUSD = Number(state.limits.MONTHLY_LIMIT_USD || 0);
-      const qCRC = Number(state.limits.QUARTERLY_LIMIT_CRC || 0);
-      const qUSD = Number(state.limits.QUARTERLY_LIMIT_USD || 0);
+      const badgeLabel = selectedMonth !== "ALL"
+        ? `${MONTH_NAMES[parseInt(selectedMonth, 10) - 1].slice(0, 3)} 15 → 14`
+        : selectedYear !== "ALL"
+          ? `Year ${selectedYear}`
+          : "All Cycles";
+      document.getElementById("crcCycleBadge").textContent = badgeLabel;
+      document.getElementById("usdCycleBadge").textContent = badgeLabel;
 
-      const activeCRC = type === "quarter" ? qCRC : mCRC;
-      const activeUSD = type === "quarter" ? qUSD : mUSD;
+      const activeCrcLimit = selectedMonth === "ALL" ? currentLimits.quarterlyCrc : currentLimits.monthlyCrc;
+      const activeUsdLimit = selectedMonth === "ALL" ? currentLimits.quarterlyUsd : currentLimits.monthlyUsd;
 
-      updateBar(
+      updateProgressBar(
         document.getElementById("crcBar"),
         document.getElementById("crcLimitText"),
         document.getElementById("crcPctText"),
-        crcSpent,
-        type === "all" ? 0 : activeCRC,
+        crcSum,
+        activeCrcLimit,
         "CRC"
       );
-      updateBar(
+      updateProgressBar(
         document.getElementById("usdBar"),
         document.getElementById("usdLimitText"),
         document.getElementById("usdPctText"),
-        usdSpent,
-        type === "all" ? 0 : activeUSD,
+        usdSum,
+        activeUsdLimit,
         "USD"
       );
 
+      renderVisuals(yearFiltered, periodFiltered, selectedYear, selectedMonth, selectedCurrency);
+
       const tbody = document.getElementById("txBody");
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="color: var(--muted); text-align: center; padding: 20px;">No transactions found for this period.</td></tr>`;
+      tbody.innerHTML = "";
+
+      if (periodFiltered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 8;
+        td.textContent = "No transactions match the current filter.";
+        td.style.color = "#9ca3af";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      tbody.innerHTML = filtered.map(t => `
-        <tr>
-          <td>${t.date}</td>
-          <td>${t.time || ""}</td>
-          <td>${t.merchant}</td>
-          <td>${t.location || ""}</td>
-          <td>${t.type}</td>
-          <td class="num">${formatMoney(t.currency, t.amount)}</td>
-          <td>${t.auth || ""}</td>
-          <td>${t.ref || ""}</td>
-        </tr>
-      `).join("");
+      for (const tx of periodFiltered) {
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        const amt = parseNumber(tx.amount ?? tx.monto ?? tx.total);
+        const rowValues = [
+          tx.date ?? tx.fecha ?? "",
+          tx.time ?? tx.hora ?? "",
+          tx.merchant ?? tx.comercio ?? "",
+          tx.location ?? tx.lugar ?? "",
+          tx.type ?? tx.tipo ?? cur,
+          formatMoney(amt, cur),
+          tx.auth ?? tx.autorizacion ?? "",
+          tx.ref ?? tx.referencia ?? ""
+        ];
+        const tr = document.createElement("tr");
+        for (const val of rowValues) {
+          const td = document.createElement("td");
+          td.textContent = String(val);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function applyLimitsToInputs(limits) {
+      currentLimits = {
+        monthlyCrc: parseNumber(limits.monthlyCrc ?? limits.monthly_crc ?? 0),
+        monthlyUsd: parseNumber(limits.monthlyUsd ?? limits.monthly_usd ?? 0),
+        quarterlyCrc: parseNumber(limits.quarterlyCrc ?? limits.quarterly_crc ?? 0),
+        quarterlyUsd: parseNumber(limits.quarterlyUsd ?? limits.quarterly_usd ?? 0)
+      };
+      document.getElementById("monthlyCrcInput").value = currentLimits.monthlyCrc || "";
+      document.getElementById("monthlyUsdInput").value = currentLimits.monthlyUsd || "";
+      document.getElementById("quarterlyCrcInput").value = currentLimits.quarterlyCrc || "";
+      document.getElementById("quarterlyUsdInput").value = currentLimits.quarterlyUsd || "";
     }
 
     async function loadData() {
       if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
-        statusMsgEl.textContent = "Paste your Apps Script Web app URL into API_URL inside index.html first.";
+        setStatus("Paste your Apps Script Web app URL into API_URL inside index.html first.", true);
+        renderDashboard();
         return;
       }
-      statusMsgEl.textContent = "Syncing data from Google Sheets...";
+
+      refreshBtn.disabled = true;
+      setStatus("Syncing data from Google Sheets...");
+
       try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        state.transactions = data.transactions || [];
-        state.limits = data.limits || {};
-
-        document.getElementById("cardNum").textContent = data.card || "8835";
-        document.getElementById("mCRC").value = state.limits.MONTHLY_LIMIT_CRC ?? 0;
-        document.getElementById("mUSD").value = state.limits.MONTHLY_LIMIT_USD ?? 0;
-        document.getElementById("qCRC").value = state.limits.QUARTERLY_LIMIT_CRC ?? 0;
-        document.getElementById("qUSD").value = state.limits.QUARTERLY_LIMIT_USD ?? 0;
-
-        populatePeriodOptions();
-        render();
-        statusMsgEl.textContent = `Loaded ${state.transactions.length} transactions.`;
+        const cacheBustUrl = `${API_URL}${API_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+        const response = await fetch(cacheBustUrl, { method: "GET", cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        allTransactions = Array.isArray(data.transactions) ? data.transactions : [];
+        if (data.limits && typeof data.limits === "object") {
+          applyLimitsToInputs(data.limits);
+        }
+        populateFilterDropdowns(allTransactions);
+        renderDashboard();
+        setStatus(`Loaded ${allTransactions.length} transactions.`);
       } catch (err) {
-        statusMsgEl.textContent = `Error loading data: ${err.message}`;
+        console.error("Refresh failed:", err);
+        setStatus(`Error loading data: ${err.message}`, true);
+      } finally {
+        refreshBtn.disabled = false;
       }
     }
 
     async function saveLimits() {
-      saveMsgEl.textContent = "Saving...";
-      const params = new URLSearchParams({
+      if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
+        setStatus("Paste your Apps Script Web app URL into API_URL inside index.html first.", true);
+        return;
+      }
+
+      const payload = {
         action: "updateLimits",
-        mCRC: document.getElementById("mCRC").value || 0,
-        mUSD: document.getElementById("mUSD").value || 0,
-        qCRC: document.getElementById("qCRC").value || 0,
-        qUSD: document.getElementById("qUSD").value || 0
-      });
+        monthlyCrc: parseNumber(document.getElementById("monthlyCrcInput").value),
+        monthlyUsd: parseNumber(document.getElementById("monthlyUsdInput").value),
+        quarterlyCrc: parseNumber(document.getElementById("quarterlyCrcInput").value),
+        quarterlyUsd: parseNumber(document.getElementById("quarterlyUsdInput").value)
+      };
+
+      saveLimitsBtn.disabled = true;
+      setStatus("Saving limits to Google Sheets...");
+
       try {
-        const res = await fetch(`${API_URL}?${params.toString()}`);
-        const data = await res.json();
-        state.limits = data.limits || {};
-        render();
-        saveMsgEl.textContent = "Saved to Config tab!";
+        const params = new URLSearchParams({
+          action: "updateLimits",
+          monthlyCrc: String(payload.monthlyCrc),
+          monthlyUsd: String(payload.monthlyUsd),
+          quarterlyCrc: String(payload.quarterlyCrc),
+          quarterlyUsd: String(payload.quarterlyUsd)
+        });
+        const response = await fetch(`${API_URL}?${params.toString()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        applyLimitsToInputs(payload);
+        renderDashboard();
+        setStatus("Limits saved.");
       } catch (err) {
-        saveMsgEl.textContent = `Save failed: ${err.message}`;
+        console.error("Save limits failed:", err);
+        setStatus(`Error saving limits: ${err.message}`, true);
+      } finally {
+        saveLimitsBtn.disabled = false;
       }
     }
 
-    periodTypeEl.addEventListener("change", () => {
-      populatePeriodOptions();
-      render();
-    });
-    periodValueEl.addEventListener("change", render);
-    document.getElementById("refreshBtn").addEventListener("click", loadData);
-    document.getElementById("saveLimitsBtn").addEventListener("click", saveLimits);
+    refreshBtn.addEventListener("click", loadData);
+    saveLimitsBtn.addEventListener("click", saveLimits);
+    yearFilter.addEventListener("change", renderDashboard);
+    monthFilter.addEventListener("change", renderDashboard);
+    currencyFilter.addEventListener("change", renderDashboard);
 
     loadData();
   </script>
