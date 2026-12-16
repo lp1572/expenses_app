@@ -323,8 +323,7 @@
   </div>
 
   <script>
-    // Replace with your deployed Google Apps Script Web App URL ending in /exec
-    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxFin1MFvxLKZGloOmPxxBh46r6O8Wo-b_Hhof1S87XFoMSveciVVnGF0NVU5glZfHS/exec";
 
     const MONTH_NAMES = [
       "January", "February", "March", "April", "May", "June",
@@ -394,8 +393,6 @@
       return { year: y, month: m, day };
     }
 
-    // Cycle starts on Day 15 of a month and ends on Day 14 of the following month.
-    // Example: Dec 15, 2026 -> Jan 14, 2027 belongs to cycle "2026-12" (label: "Dec 15 Cycle").
     function getCycleInfo(rawDate) {
       const parts = parseDateParts(rawDate);
       if (!parts) return null;
@@ -415,11 +412,9 @@
       const shortMonth = MONTH_NAMES[cycleMonth - 1].slice(0, 3);
       const cycleLabel = `${shortMonth} 15 (${cycleKey})`;
 
-      // Week 1 starts on Day 15 (Day 1 of budget):
-      // Days 15..21 = Week 1, Days 22..28 = Week 2, Days 29..4 = Week 3, Days 5..11 = Week 4, Days 12..14 = Week 5
       let dayOffsetInCycle;
       if (parts.day >= 15) {
-        dayOffsetInCycle = parts.day - 15; // 0..16
+        dayOffsetInCycle = parts.day - 15;
       } else {
         const prevMonth = parts.month === 1 ? 12 : parts.month - 1;
         const prevYear = parts.month === 1 ? parts.year - 1 : parts.year;
@@ -550,7 +545,6 @@
       const monthNameLabel = selectedMonth !== "ALL" ? MONTH_NAMES[parseInt(selectedMonth, 10) - 1] : "All Months";
       const yearLabel = selectedYear !== "ALL" ? selectedYear : "All Years";
 
-      // 1. Spend per week for the selected month/year cycle
       const weekTotals = new Map([
         [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]
       ]);
@@ -578,7 +572,6 @@
         `${monthNameLabel} • ${yearLabel}`;
       renderBarChart("weeklyChartBody", weekItems, chartCurrency);
 
-      // 2. Spend per month (Day 15 cycles) across the selected year (or all years)
       const monthTotals = new Map();
       for (const tx of yearFilteredTxs) {
         const cur = normalizeCurrency(tx.currency || tx.moneda);
@@ -722,7 +715,7 @@
 
     async function loadData() {
       if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
-        setStatus("Paste your Apps Script Web app URL into API_URL inside index.html first.", true);
+        setStatus("Apps Script Web App URL missing.", true);
         renderDashboard();
         return;
       }
@@ -754,7 +747,7 @@
 
     async function saveLimits() {
       if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
-        setStatus("Paste your Apps Script Web app URL into API_URL inside index.html first.", true);
+        setStatus("Apps Script Web App URL missing.", true);
         return;
       }
 
