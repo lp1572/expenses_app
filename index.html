@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>BAC Card •••• 8835 — Spend Tracker</title>
   <style>
     :root {
@@ -184,37 +187,6 @@
       font-weight: 500;
       white-space: nowrap;
     }
-    .limits-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 12px 0 16px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .money-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .money-prefix {
-      position: absolute;
-      left: 12px;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.92rem;
-      pointer-events: none;
-      user-select: none;
-    }
-    .money-input {
-      width: 100%;
-      padding-left: 28px !important;
-      font-variant-numeric: tabular-nums;
-    }
     .table-wrap {
       background: var(--card);
       border: 1px solid var(--card-border);
@@ -243,7 +215,7 @@
     <div class="header">
       <div>
         <h1 class="title">BAC Card •••• 8835</h1>
-        <p class="subtitle">Billing cycle resets every month on Day 15 (15th → 14th) • Weekly &amp; Monthly Budgets</p>
+        <p class="subtitle">Billing cycle resets every month on Day 15 (15th → 14th)</p>
       </div>
       <div class="controls">
         <select id="cycleFilter" aria-label="Filter by Billing Cycle">
@@ -322,43 +294,6 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 20px;">
-      <div class="card-label">Weekly &amp; Monthly Budgets — Email Alarms (0 = Disabled)</div>
-      <div class="limits-grid">
-        <div class="field">
-          <label for="weeklyCrcInput">Weekly Budget — CRC (Email Alarm)</label>
-          <div class="money-input-wrap">
-            <span class="money-prefix">₡</span>
-            <input id="weeklyCrcInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="weeklyUsdInput">Weekly Budget — USD (Email Alarm)</label>
-          <div class="money-input-wrap">
-            <span class="money-prefix">$</span>
-            <input id="weeklyUsdInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="monthlyCrcInput">Monthly Budget — CRC (Email Alarm)</label>
-          <div class="money-input-wrap">
-            <span class="money-prefix">₡</span>
-            <input id="monthlyCrcInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="monthlyUsdInput">Monthly Budget — USD (Email Alarm)</label>
-          <div class="money-input-wrap">
-            <span class="money-prefix">$</span>
-            <input id="monthlyUsdInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
-          </div>
-        </div>
-      </div>
-      <div>
-        <button id="saveLimitsBtn" type="button">Save Budgets</button>
-      </div>
-    </div>
-
     <div class="table-wrap">
       <table>
         <thead>
@@ -386,6 +321,21 @@
       "July", "August", "September", "October", "November", "December"
     ];
 
+    const MONTH_LOOKUP = {
+      jan: 1, ene: 1,
+      feb: 2,
+      mar: 3,
+      apr: 4, abr: 4,
+      may: 5,
+      jun: 6,
+      jul: 7,
+      aug: 8, ago: 8,
+      sep: 9, set: 9,
+      oct: 10,
+      nov: 11,
+      dec: 12, dic: 12
+    };
+
     let allTransactions = [];
     let currentLimits = {
       weeklyCrc: 0,
@@ -396,7 +346,6 @@
 
     const statusEl = document.getElementById("statusMsg");
     const refreshBtn = document.getElementById("refreshBtn");
-    const saveLimitsBtn = document.getElementById("saveLimitsBtn");
     const cycleFilter = document.getElementById("cycleFilter");
     const weekFilter = document.getElementById("weekFilter");
     const currencyFilter = document.getElementById("currencyFilter");
@@ -422,26 +371,52 @@
     }
 
     function parseDateParts(rawDate) {
+      if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+        return {
+          year: rawDate.getFullYear(),
+          month: rawDate.getMonth() + 1,
+          day: rawDate.getDate()
+        };
+      }
+
       const d = String(rawDate || "").trim();
+      if (!d) return null;
       let y, m, day;
 
+      // ISO YYYY-MM-DD or YYYY/MM/DD (with optional timestamp)
       const isoMatch = d.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (isoMatch) {
         y = parseInt(isoMatch[1], 10);
         m = parseInt(isoMatch[2], 10);
         day = parseInt(isoMatch[3], 10);
       } else {
+        // DD-MM-YYYY or DD/MM/YYYY
         const dmyMatch = d.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
         if (dmyMatch) {
           day = parseInt(dmyMatch[1], 10);
           m = parseInt(dmyMatch[2], 10);
           y = parseInt(dmyMatch[3], 10);
         } else {
-          const dt = new Date(d);
-          if (Number.isNaN(dt.getTime())) return null;
-          y = dt.getFullYear();
-          m = dt.getMonth() + 1;
-          day = dt.getDate();
+          // Spanish/English text date like "Dic 16, 2026" or "16 Dic 2026"
+          const textMonthMatch = d.match(/^([A-Za-zÁÉÍÓÚáéíóú]{3,})[.\s,-]+(\d{1,2})[,\s]+(\d{4})/);
+          const dayFirstTextMatch = d.match(/^(\d{1,2})[\s/-]+([A-Za-zÁÉÍÓÚáéíóú]{3,})[.,\s/-]+(\d{4})/);
+          if (textMonthMatch) {
+            const key = textMonthMatch[1].slice(0, 3).toLowerCase();
+            m = MONTH_LOOKUP[key];
+            day = parseInt(textMonthMatch[2], 10);
+            y = parseInt(textMonthMatch[3], 10);
+          } else if (dayFirstTextMatch) {
+            day = parseInt(dayFirstTextMatch[1], 10);
+            const key = dayFirstTextMatch[2].slice(0, 3).toLowerCase();
+            m = MONTH_LOOKUP[key];
+            y = parseInt(dayFirstTextMatch[3], 10);
+          } else {
+            const dt = new Date(d);
+            if (Number.isNaN(dt.getTime())) return null;
+            y = dt.getFullYear();
+            m = dt.getMonth() + 1;
+            day = dt.getDate();
+          }
         }
       }
 
@@ -490,6 +465,12 @@
       };
     }
 
+    function getTodayCycleInfo() {
+      const now = new Date();
+      const localIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      return getCycleInfo(localIso);
+    }
+
     function formatMoney(amount, currency) {
       const symbol = currency === "USD" ? "$" : "₡";
       return `${symbol}${Number(amount || 0).toLocaleString("en-US", {
@@ -498,25 +479,7 @@
       })}`;
     }
 
-    function formatMoneyNumberOnly(amount) {
-      return Number(amount || 0).toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function bindMoneyInput(inputEl) {
-      inputEl.addEventListener("focus", () => {
-        const num = parseNumber(inputEl.value);
-        inputEl.value = num === 0 ? "" : String(num);
-      });
-      inputEl.addEventListener("blur", () => {
-        const num = parseNumber(inputEl.value);
-        inputEl.value = formatMoneyNumberOnly(num);
-      });
-    }
-
-    function populateCycleDropdown(txs) {
+    function populateCycleDropdown(txs, isManualRefresh = false) {
       const prevCycle = cycleFilter.value || "ALL";
 
       const cycleMap = new Map();
@@ -536,10 +499,10 @@
         cycleFilter.appendChild(opt);
       }
 
-      if (prevCycle !== "ALL" && Array.from(cycleFilter.options).some((o) => o.value === prevCycle)) {
-        cycleFilter.value = prevCycle;
-      } else if (sortedKeys.length > 0 && prevCycle === "ALL") {
+      if (sortedKeys.length > 0 && (prevCycle === "ALL" || isManualRefresh)) {
         cycleFilter.value = sortedKeys[0];
+      } else if (prevCycle !== "ALL" && Array.from(cycleFilter.options).some((o) => o.value === prevCycle)) {
+        cycleFilter.value = prevCycle;
       }
     }
 
@@ -701,7 +664,7 @@
       let usdWeekSum = 0;
       const targetWeek = selectedWeek !== "ALL"
         ? parseInt(selectedWeek, 10)
-        : (getCycleInfo(new Date().toISOString().slice(0, 10))?.weekNum || 1);
+        : (getTodayCycleInfo()?.weekNum || 1);
 
       for (const tx of cycleFiltered) {
         const info = getCycleInfo(tx.date ?? tx.fecha);
@@ -802,20 +765,7 @@
       }
     }
 
-    function applyLimitsToInputs(limits) {
-      currentLimits = {
-        weeklyCrc: parseNumber(limits.weeklyCrc ?? limits.weekly_crc ?? 0),
-        weeklyUsd: parseNumber(limits.weeklyUsd ?? limits.weekly_usd ?? 0),
-        monthlyCrc: parseNumber(limits.monthlyCrc ?? limits.monthly_crc ?? 0),
-        monthlyUsd: parseNumber(limits.monthlyUsd ?? limits.monthly_usd ?? 0)
-      };
-      document.getElementById("weeklyCrcInput").value = formatMoneyNumberOnly(currentLimits.weeklyCrc);
-      document.getElementById("weeklyUsdInput").value = formatMoneyNumberOnly(currentLimits.weeklyUsd);
-      document.getElementById("monthlyCrcInput").value = formatMoneyNumberOnly(currentLimits.monthlyCrc);
-      document.getElementById("monthlyUsdInput").value = formatMoneyNumberOnly(currentLimits.monthlyUsd);
-    }
-
-    async function loadData() {
+    async function loadData(isManualRefresh = false) {
       if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
         setStatus("Apps Script Web App URL missing.", true);
         renderDashboard();
@@ -823,22 +773,36 @@
       }
 
       refreshBtn.disabled = true;
-      setStatus("Syncing data from Google Sheets...");
+      setStatus("Syncing Gmail & Google Sheets...");
 
       try {
-        const cacheBustUrl = `${API_URL}${API_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`;
-        const response = await fetch(cacheBustUrl, { method: "GET", cache: "no-store" });
+        const url = new URL(API_URL);
+        url.searchParams.set("action", isManualRefresh ? "sync" : "get");
+        url.searchParams.set("_t", `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+
+        const response = await fetch(url.toString(), {
+          method: "GET",
+          mode: "cors",
+          redirect: "follow",
+          cache: "no-store"
+        });
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
         const data = await response.json();
         allTransactions = Array.isArray(data.transactions) ? data.transactions : [];
         if (data.limits && typeof data.limits === "object") {
-          applyLimitsToInputs(data.limits);
+          currentLimits = {
+            weeklyCrc: parseNumber(data.limits.weeklyCrc ?? data.limits.weekly_crc ?? 0),
+            weeklyUsd: parseNumber(data.limits.weeklyUsd ?? data.limits.weekly_usd ?? 0),
+            monthlyCrc: parseNumber(data.limits.monthlyCrc ?? data.limits.monthly_crc ?? 0),
+            monthlyUsd: parseNumber(data.limits.monthlyUsd ?? data.limits.monthly_usd ?? 0)
+          };
         }
-        populateCycleDropdown(allTransactions);
+        populateCycleDropdown(allTransactions, isManualRefresh);
         renderDashboard();
-        setStatus(`Loaded ${allTransactions.length} transactions.`);
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setStatus(`Loaded ${allTransactions.length} transactions • Last synced at ${nowStr}`);
       } catch (err) {
         console.error("Refresh failed:", err);
         setStatus(`Error loading data: ${err.message}`, true);
@@ -847,60 +811,12 @@
       }
     }
 
-    async function saveLimits() {
-      if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
-        setStatus("Apps Script Web App URL missing.", true);
-        return;
-      }
-
-      const payload = {
-        action: "updateLimits",
-        weeklyCrc: parseNumber(document.getElementById("weeklyCrcInput").value),
-        weeklyUsd: parseNumber(document.getElementById("weeklyUsdInput").value),
-        monthlyCrc: parseNumber(document.getElementById("monthlyCrcInput").value),
-        monthlyUsd: parseNumber(document.getElementById("monthlyUsdInput").value)
-      };
-
-      saveLimitsBtn.disabled = true;
-      setStatus("Saving weekly & monthly budgets to Google Sheets...");
-
-      try {
-        const params = new URLSearchParams({
-          action: "updateLimits",
-          weeklyCrc: String(payload.weeklyCrc),
-          weeklyUsd: String(payload.weeklyUsd),
-          monthlyCrc: String(payload.monthlyCrc),
-          monthlyUsd: String(payload.monthlyUsd)
-        });
-        const response = await fetch(`${API_URL}?${params.toString()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        applyLimitsToInputs(payload);
-        renderDashboard();
-        setStatus("Weekly & monthly budgets saved.");
-      } catch (err) {
-        console.error("Save limits failed:", err);
-        setStatus(`Error saving budgets: ${err.message}`, true);
-      } finally {
-        saveLimitsBtn.disabled = false;
-      }
-    }
-
-    for (const id of ["weeklyCrcInput", "weeklyUsdInput", "monthlyCrcInput", "monthlyUsdInput"]) {
-      bindMoneyInput(document.getElementById(id));
-    }
-
-    refreshBtn.addEventListener("click", loadData);
-    saveLimitsBtn.addEventListener("click", saveLimits);
+    refreshBtn.addEventListener("click", () => loadData(true));
     cycleFilter.addEventListener("change", renderDashboard);
     weekFilter.addEventListener("change", renderDashboard);
     currencyFilter.addEventListener("change", renderDashboard);
 
-    loadData();
+    loadData(false);
   </script>
 </body>
 </html>
