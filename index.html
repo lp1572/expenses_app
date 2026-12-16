@@ -118,6 +118,17 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .budget-sub-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .visuals-section {
       margin-bottom: 20px;
     }
@@ -135,14 +146,14 @@
     }
     .chart-row {
       display: grid;
-      grid-template-columns: 112px 1fr 118px;
+      grid-template-columns: 126px 1fr 118px;
       gap: 12px;
       align-items: center;
       font-size: 0.84rem;
     }
     @media (max-width: 600px) {
       .chart-row {
-        grid-template-columns: 92px 1fr 98px;
+        grid-template-columns: 102px 1fr 98px;
         gap: 8px;
       }
     }
@@ -175,7 +186,7 @@
     }
     .limits-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
       margin: 12px 0 16px;
     }
@@ -214,14 +225,19 @@
     <div class="header">
       <div>
         <h1 class="title">BAC Card •••• 8835</h1>
-        <p class="subtitle">Billing cycle resets every month on Day 15 (15th → 14th)</p>
+        <p class="subtitle">Billing cycle resets every month on Day 15 (15th → 14th) • Weekly &amp; Monthly Budgets</p>
       </div>
       <div class="controls">
-        <select id="yearFilter" aria-label="Filter by Year">
-          <option value="ALL">All Years</option>
+        <select id="cycleFilter" aria-label="Filter by Billing Cycle">
+          <option value="ALL">All Cycles</option>
         </select>
-        <select id="monthFilter" aria-label="Filter by Month">
-          <option value="ALL">All Months</option>
+        <select id="weekFilter" aria-label="Filter by Week in Cycle">
+          <option value="ALL">All Weeks (Cycle)</option>
+          <option value="1">Week 1 (Days 1–7)</option>
+          <option value="2">Week 2 (Days 8–14)</option>
+          <option value="3">Week 3 (Days 15–21)</option>
+          <option value="4">Week 4 (Days 22–28)</option>
+          <option value="5">Week 5 (Days 29+)</option>
         </select>
         <select id="currencyFilter" aria-label="Filter by Currency">
           <option value="ALL">All Currencies</option>
@@ -238,26 +254,34 @@
       <div class="card">
         <div class="card-header">
           <span class="card-label">CRC Spend</span>
-          <span id="crcCycleBadge" class="cycle-pill">Cycle: All</span>
+          <span id="crcCycleBadge" class="cycle-pill">All Cycles</span>
         </div>
         <div id="crcTotal" class="amount-big">₡0.00</div>
         <div class="progress-track"><div id="crcBar" class="progress-fill"></div></div>
         <div class="progress-meta">
-          <span id="crcLimitText">Limit: None</span>
+          <span id="crcLimitText">Monthly Budget: None</span>
           <span id="crcPctText">0%</span>
+        </div>
+        <div class="budget-sub-row">
+          <span id="crcWeeklySpendText">Week Spend: ₡0.00</span>
+          <span id="crcWeeklyBudgetText">Weekly Budget: None</span>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <span class="card-label">USD Spend</span>
-          <span id="usdCycleBadge" class="cycle-pill">Cycle: All</span>
+          <span id="usdCycleBadge" class="cycle-pill">All Cycles</span>
         </div>
         <div id="usdTotal" class="amount-big">$0.00</div>
         <div class="progress-track"><div id="usdBar" class="progress-fill"></div></div>
         <div class="progress-meta">
-          <span id="usdLimitText">Limit: None</span>
+          <span id="usdLimitText">Monthly Budget: None</span>
           <span id="usdPctText">0%</span>
+        </div>
+        <div class="budget-sub-row">
+          <span id="usdWeeklySpendText">Week Spend: $0.00</span>
+          <span id="usdWeeklyBudgetText">Weekly Budget: None</span>
         </div>
       </div>
     </div>
@@ -273,34 +297,37 @@
 
       <div class="card">
         <div class="card-header">
-          <span id="monthlyChartTitle" class="section-title" style="margin-bottom:0;">Spend Per Month (Day 15 Cycle)</span>
-          <span id="monthlyChartSub" class="cycle-pill">Selected Month Highlighted</span>
+          <span id="monthlyChartTitle" class="section-title" style="margin-bottom:0;">Spend Per Billing Cycle</span>
+          <span id="monthlyChartSub" class="cycle-pill">Chronological Cycles</span>
         </div>
         <div id="monthlyChartBody" class="chart-list"></div>
       </div>
     </div>
 
     <div class="card" style="margin-bottom: 20px;">
-      <div class="card-label">Spend Limit Alarms (0 = Disabled)</div>
+      <div class="card-label">Weekly &amp; Monthly Budgets — Email Alarms (0 = Disabled)</div>
       <div class="limits-grid">
         <div class="field">
-          <label for="monthlyCrcInput">Cycle Limit (CRC)</label>
+          <label for="weeklyCrcInput">Weekly Budget — CRC (Email Alarm)</label>
+          <input id="weeklyCrcInput" type="number" step="any" min="0" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="weeklyUsdInput">Weekly Budget — USD (Email Alarm)</label>
+          <input id="weeklyUsdInput" type="number" step="any" min="0" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="monthlyCrcInput">Monthly Budget — CRC (Email Alarm)</label>
           <input id="monthlyCrcInput" type="number" step="any" min="0" placeholder="0" />
         </div>
         <div class="field">
-          <label for="monthlyUsdInput">Cycle Limit (USD)</label>
+          <label for="monthlyUsdInput">Monthly Budget — USD (Email Alarm)</label>
           <input id="monthlyUsdInput" type="number" step="any" min="0" placeholder="0" />
         </div>
-        <div class="field">
-          <label for="quarterlyCrcInput">Quarterly Limit (CRC)</label>
-          <input id="quarterlyCrcInput" type="number" step="any" min="0" placeholder="0" />
-        </div>
-        <div class="field">
-          <label for="quarterlyUsdInput">Quarterly Limit (USD)</label>
-          <input id="quarterlyUsdInput" type="number" step="any" min="0" placeholder="0" />
-        </div>
       </div>
-      <button id="saveLimitsBtn" type="button">Save Limits to Sheet</button>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+        <button id="saveLimitsBtn" type="button">Save Budgets</button>
+        <span style="font-size:0.84rem; color:#9ca3af;">Set weekly and monthly budgets in CRC and/or USD. When spend hits or exceeds a budget, your email alarm triggers.</span>
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -332,17 +359,17 @@
 
     let allTransactions = [];
     let currentLimits = {
+      weeklyCrc: 0,
+      weeklyUsd: 0,
       monthlyCrc: 0,
-      monthlyUsd: 0,
-      quarterlyCrc: 0,
-      quarterlyUsd: 0
+      monthlyUsd: 0
     };
 
     const statusEl = document.getElementById("statusMsg");
     const refreshBtn = document.getElementById("refreshBtn");
     const saveLimitsBtn = document.getElementById("saveLimitsBtn");
-    const yearFilter = document.getElementById("yearFilter");
-    const monthFilter = document.getElementById("monthFilter");
+    const cycleFilter = document.getElementById("cycleFilter");
+    const weekFilter = document.getElementById("weekFilter");
     const currencyFilter = document.getElementById("currencyFilter");
 
     function setStatus(text, isError = false) {
@@ -442,43 +469,39 @@
       })}`;
     }
 
-    function populateFilterDropdowns(txs) {
-      const prevYear = yearFilter.value || "ALL";
-      const prevMonth = monthFilter.value || "ALL";
+    function populateCycleDropdown(txs) {
+      const prevCycle = cycleFilter.value || "ALL";
 
-      const years = Array.from(
-        new Set(txs.map((tx) => getCycleInfo(tx.date ?? tx.fecha)?.year).filter(Boolean))
-      ).sort().reverse();
+      const cycleMap = new Map();
+      for (const tx of txs) {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        if (info && !cycleMap.has(info.cycleKey)) {
+          cycleMap.set(info.cycleKey, info.cycleLabel);
+        }
+      }
 
-      yearFilter.innerHTML = '<option value="ALL">All Years</option>';
-      for (const y of years) {
+      const sortedKeys = Array.from(cycleMap.keys()).sort().reverse();
+      cycleFilter.innerHTML = '<option value="ALL">All Cycles</option>';
+      for (const key of sortedKeys) {
         const opt = document.createElement("option");
-        opt.value = y;
-        opt.textContent = y;
-        yearFilter.appendChild(opt);
-      }
-      if (Array.from(yearFilter.options).some((o) => o.value === prevYear)) {
-        yearFilter.value = prevYear;
+        opt.value = key;
+        opt.textContent = cycleMap.get(key);
+        cycleFilter.appendChild(opt);
       }
 
-      monthFilter.innerHTML = '<option value="ALL">All Months</option>';
-      for (let i = 0; i < 12; i++) {
-        const val = String(i + 1).padStart(2, "0");
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = `${MONTH_NAMES[i]} (15th)`;
-        monthFilter.appendChild(opt);
-      }
-      if (Array.from(monthFilter.options).some((o) => o.value === prevMonth)) {
-        monthFilter.value = prevMonth;
+      if (prevCycle !== "ALL" && Array.from(cycleFilter.options).some((o) => o.value === prevCycle)) {
+        cycleFilter.value = prevCycle;
+      } else if (sortedKeys.length > 0 && prevCycle === "ALL") {
+        // Default to latest cycle for clean monthly budget tracking while keeping All Cycles accessible
+        cycleFilter.value = sortedKeys[0];
       }
     }
 
-    function updateProgressBar(barEl, limitTextEl, pctTextEl, total, limit, currency) {
+    function updateProgressBar(barEl, limitTextEl, pctTextEl, total, limit, currency, labelPrefix) {
       if (!limit || limit <= 0) {
         barEl.style.width = "0%";
         barEl.style.backgroundColor = "#10b981";
-        limitTextEl.textContent = "Limit: None";
+        limitTextEl.textContent = `${labelPrefix} Budget: None`;
         pctTextEl.textContent = "0%";
         return;
       }
@@ -491,7 +514,7 @@
       } else {
         barEl.style.backgroundColor = "#10b981";
       }
-      limitTextEl.textContent = `Limit: ${formatMoney(limit, currency)}`;
+      limitTextEl.textContent = `${labelPrefix} Budget: ${formatMoney(limit, currency)}`;
       pctTextEl.textContent = `${pct.toFixed(1)}%`;
     }
 
@@ -540,16 +563,15 @@
       }
     }
 
-    function renderVisuals(yearFilteredTxs, periodFilteredTxs, selectedYear, selectedMonth, selectedCurrency) {
+    function renderVisuals(currencyFilteredTxs, cycleFilteredTxs, selectedCycle, selectedCurrency) {
       const chartCurrency = selectedCurrency === "USD" ? "USD" : "CRC";
-      const monthNameLabel = selectedMonth !== "ALL" ? MONTH_NAMES[parseInt(selectedMonth, 10) - 1] : "All Months";
-      const yearLabel = selectedYear !== "ALL" ? selectedYear : "All Years";
+      const cycleLabelText = selectedCycle !== "ALL" ? selectedCycle : "All Cycles";
 
       const weekTotals = new Map([
         [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]
       ]);
 
-      for (const tx of periodFilteredTxs) {
+      for (const tx of cycleFilteredTxs) {
         const cur = normalizeCurrency(tx.currency || tx.moneda);
         if (cur !== chartCurrency) continue;
         const info = getCycleInfo(tx.date ?? tx.fecha);
@@ -568,100 +590,134 @@
 
       document.getElementById("weeklyChartTitle").textContent =
         `Spend Per Week (${chartCurrency})`;
-      document.getElementById("weeklyChartSub").textContent =
-        `${monthNameLabel} • ${yearLabel}`;
+      document.getElementById("weeklyChartSub").textContent = cycleLabelText;
       renderBarChart("weeklyChartBody", weekItems, chartCurrency);
 
-      const monthTotals = new Map();
-      for (const tx of yearFilteredTxs) {
+      const cycleTotals = new Map();
+      for (const tx of currencyFilteredTxs) {
         const cur = normalizeCurrency(tx.currency || tx.moneda);
         if (cur !== chartCurrency) continue;
         const info = getCycleInfo(tx.date ?? tx.fecha);
         if (!info) continue;
         const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
-        const key = selectedYear === "ALL" ? info.cycleKey : info.monthKey;
-        const label = selectedYear === "ALL" ? info.cycleLabel : `${info.monthName.slice(0, 3)} (15th)`;
-        const existing = monthTotals.get(key) || { key, label, amount: 0 };
+        const existing = cycleTotals.get(info.cycleKey) || {
+          key: info.cycleKey,
+          label: info.cycleLabel,
+          amount: 0
+        };
         existing.amount += amt;
-        monthTotals.set(key, existing);
+        cycleTotals.set(info.cycleKey, existing);
       }
 
-      const monthItems = Array.from(monthTotals.values()).sort((a, b) => a.key.localeCompare(b.key));
-      const highlightKey = selectedYear === "ALL" && selectedMonth !== "ALL"
-        ? undefined
-        : selectedMonth !== "ALL"
-          ? selectedMonth
-          : "";
+      const cycleItems = Array.from(cycleTotals.values()).sort((a, b) => a.key.localeCompare(b.key));
+      const highlightKey = selectedCycle !== "ALL" ? selectedCycle : "";
 
       document.getElementById("monthlyChartTitle").textContent =
-        `Spend Per Month (${chartCurrency})`;
+        `Spend Per Billing Cycle (${chartCurrency})`;
       document.getElementById("monthlyChartSub").textContent =
-        selectedMonth !== "ALL" ? `Selected: ${monthNameLabel}` : yearLabel;
-      renderBarChart("monthlyChartBody", monthItems, chartCurrency, highlightKey);
+        selectedCycle !== "ALL" ? `Selected: ${selectedCycle}` : "All Cycles";
+      renderBarChart("monthlyChartBody", cycleItems, chartCurrency, highlightKey);
     }
 
     function renderDashboard() {
-      const selectedYear = yearFilter.value;
-      const selectedMonth = monthFilter.value;
+      const selectedCycle = cycleFilter.value;
+      const selectedWeek = weekFilter.value;
       const selectedCurrency = currencyFilter.value;
 
-      const yearFiltered = allTransactions.filter((tx) => {
-        const info = getCycleInfo(tx.date ?? tx.fecha);
-        return selectedYear === "ALL" || (info && info.year === selectedYear);
-      });
-
-      const periodFiltered = yearFiltered.filter((tx) => {
-        const info = getCycleInfo(tx.date ?? tx.fecha);
+      const currencyFiltered = allTransactions.filter((tx) => {
         const cur = normalizeCurrency(tx.currency || tx.moneda);
-        const monthOk = selectedMonth === "ALL" || (info && info.monthKey === selectedMonth);
-        const curOk = selectedCurrency === "ALL" || cur === selectedCurrency;
-        return monthOk && curOk;
+        return selectedCurrency === "ALL" || cur === selectedCurrency;
       });
 
-      let crcSum = 0;
-      let usdSum = 0;
-      for (const tx of periodFiltered) {
+      const cycleFiltered = currencyFiltered.filter((tx) => {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        return selectedCycle === "ALL" || (info && info.cycleKey === selectedCycle);
+      });
+
+      const periodFiltered = cycleFiltered.filter((tx) => {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        return selectedWeek === "ALL" || (info && String(info.weekNum) === selectedWeek);
+      });
+
+      let crcCycleSum = 0;
+      let usdCycleSum = 0;
+      for (const tx of cycleFiltered) {
         const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
         const cur = normalizeCurrency(tx.currency || tx.moneda);
         if (cur === "USD") {
-          usdSum += amt;
+          usdCycleSum += amt;
         } else {
-          crcSum += amt;
+          crcCycleSum += amt;
         }
       }
 
-      document.getElementById("crcTotal").textContent = formatMoney(crcSum, "CRC");
-      document.getElementById("usdTotal").textContent = formatMoney(usdSum, "USD");
+      let crcWeekSum = 0;
+      let usdWeekSum = 0;
+      const targetWeek = selectedWeek !== "ALL"
+        ? parseInt(selectedWeek, 10)
+        : (getCycleInfo(new Date().toISOString().slice(0, 10))?.weekNum || 1);
 
-      const badgeLabel = selectedMonth !== "ALL"
-        ? `${MONTH_NAMES[parseInt(selectedMonth, 10) - 1].slice(0, 3)} 15 → 14`
-        : selectedYear !== "ALL"
-          ? `Year ${selectedYear}`
+      for (const tx of cycleFiltered) {
+        const info = getCycleInfo(tx.date ?? tx.fecha);
+        if (!info || info.weekNum !== targetWeek) continue;
+        const amt = Math.abs(parseNumber(tx.amount ?? tx.monto ?? tx.total));
+        const cur = normalizeCurrency(tx.currency || tx.moneda);
+        if (cur === "USD") {
+          usdWeekSum += amt;
+        } else {
+          crcWeekSum += amt;
+        }
+      }
+
+      const displayCrc = selectedWeek !== "ALL" ? crcWeekSum : crcCycleSum;
+      const displayUsd = selectedWeek !== "ALL" ? usdWeekSum : usdCycleSum;
+
+      document.getElementById("crcTotal").textContent = formatMoney(displayCrc, "CRC");
+      document.getElementById("usdTotal").textContent = formatMoney(displayUsd, "USD");
+
+      const badgeLabel = selectedWeek !== "ALL"
+        ? `Week ${selectedWeek}`
+        : selectedCycle !== "ALL"
+          ? selectedCycle
           : "All Cycles";
       document.getElementById("crcCycleBadge").textContent = badgeLabel;
       document.getElementById("usdCycleBadge").textContent = badgeLabel;
 
-      const activeCrcLimit = selectedMonth === "ALL" ? currentLimits.quarterlyCrc : currentLimits.monthlyCrc;
-      const activeUsdLimit = selectedMonth === "ALL" ? currentLimits.quarterlyUsd : currentLimits.monthlyUsd;
-
+      const useWeeklyBar = selectedWeek !== "ALL";
       updateProgressBar(
         document.getElementById("crcBar"),
         document.getElementById("crcLimitText"),
         document.getElementById("crcPctText"),
-        crcSum,
-        activeCrcLimit,
-        "CRC"
+        useWeeklyBar ? crcWeekSum : crcCycleSum,
+        useWeeklyBar ? currentLimits.weeklyCrc : currentLimits.monthlyCrc,
+        "CRC",
+        useWeeklyBar ? "Weekly" : "Monthly"
       );
       updateProgressBar(
         document.getElementById("usdBar"),
         document.getElementById("usdLimitText"),
         document.getElementById("usdPctText"),
-        usdSum,
-        activeUsdLimit,
-        "USD"
+        useWeeklyBar ? usdWeekSum : usdCycleSum,
+        useWeeklyBar ? currentLimits.weeklyUsd : currentLimits.monthlyUsd,
+        "USD",
+        useWeeklyBar ? "Weekly" : "Monthly"
       );
 
-      renderVisuals(yearFiltered, periodFiltered, selectedYear, selectedMonth, selectedCurrency);
+      document.getElementById("crcWeeklySpendText").textContent =
+        `Week ${targetWeek} Spend: ${formatMoney(crcWeekSum, "CRC")}`;
+      document.getElementById("crcWeeklyBudgetText").textContent =
+        currentLimits.weeklyCrc > 0
+          ? `Weekly Budget: ${formatMoney(currentLimits.weeklyCrc, "CRC")}`
+          : "Weekly Budget: None";
+
+      document.getElementById("usdWeeklySpendText").textContent =
+        `Week ${targetWeek} Spend: ${formatMoney(usdWeekSum, "USD")}`;
+      document.getElementById("usdWeeklyBudgetText").textContent =
+        currentLimits.weeklyUsd > 0
+          ? `Weekly Budget: ${formatMoney(currentLimits.weeklyUsd, "USD")}`
+          : "Weekly Budget: None";
+
+      renderVisuals(currencyFiltered, cycleFiltered, selectedCycle, selectedCurrency);
 
       const tbody = document.getElementById("txBody");
       tbody.innerHTML = "";
@@ -702,15 +758,15 @@
 
     function applyLimitsToInputs(limits) {
       currentLimits = {
+        weeklyCrc: parseNumber(limits.weeklyCrc ?? limits.weekly_crc ?? 0),
+        weeklyUsd: parseNumber(limits.weeklyUsd ?? limits.weekly_usd ?? 0),
         monthlyCrc: parseNumber(limits.monthlyCrc ?? limits.monthly_crc ?? 0),
-        monthlyUsd: parseNumber(limits.monthlyUsd ?? limits.monthly_usd ?? 0),
-        quarterlyCrc: parseNumber(limits.quarterlyCrc ?? limits.quarterly_crc ?? 0),
-        quarterlyUsd: parseNumber(limits.quarterlyUsd ?? limits.quarterly_usd ?? 0)
+        monthlyUsd: parseNumber(limits.monthlyUsd ?? limits.monthly_usd ?? 0)
       };
+      document.getElementById("weeklyCrcInput").value = currentLimits.weeklyCrc || "";
+      document.getElementById("weeklyUsdInput").value = currentLimits.weeklyUsd || "";
       document.getElementById("monthlyCrcInput").value = currentLimits.monthlyCrc || "";
       document.getElementById("monthlyUsdInput").value = currentLimits.monthlyUsd || "";
-      document.getElementById("quarterlyCrcInput").value = currentLimits.quarterlyCrc || "";
-      document.getElementById("quarterlyUsdInput").value = currentLimits.quarterlyUsd || "";
     }
 
     async function loadData() {
@@ -734,7 +790,7 @@
         if (data.limits && typeof data.limits === "object") {
           applyLimitsToInputs(data.limits);
         }
-        populateFilterDropdowns(allTransactions);
+        populateCycleDropdown(allTransactions);
         renderDashboard();
         setStatus(`Loaded ${allTransactions.length} transactions.`);
       } catch (err) {
@@ -753,22 +809,22 @@
 
       const payload = {
         action: "updateLimits",
+        weeklyCrc: parseNumber(document.getElementById("weeklyCrcInput").value),
+        weeklyUsd: parseNumber(document.getElementById("weeklyUsdInput").value),
         monthlyCrc: parseNumber(document.getElementById("monthlyCrcInput").value),
-        monthlyUsd: parseNumber(document.getElementById("monthlyUsdInput").value),
-        quarterlyCrc: parseNumber(document.getElementById("quarterlyCrcInput").value),
-        quarterlyUsd: parseNumber(document.getElementById("quarterlyUsdInput").value)
+        monthlyUsd: parseNumber(document.getElementById("monthlyUsdInput").value)
       };
 
       saveLimitsBtn.disabled = true;
-      setStatus("Saving limits to Google Sheets...");
+      setStatus("Saving weekly & monthly budgets to Google Sheets...");
 
       try {
         const params = new URLSearchParams({
           action: "updateLimits",
+          weeklyCrc: String(payload.weeklyCrc),
+          weeklyUsd: String(payload.weeklyUsd),
           monthlyCrc: String(payload.monthlyCrc),
-          monthlyUsd: String(payload.monthlyUsd),
-          quarterlyCrc: String(payload.quarterlyCrc),
-          quarterlyUsd: String(payload.quarterlyUsd)
+          monthlyUsd: String(payload.monthlyUsd)
         });
         const response = await fetch(`${API_URL}?${params.toString()}`, {
           method: "GET",
@@ -779,10 +835,10 @@
         }
         applyLimitsToInputs(payload);
         renderDashboard();
-        setStatus("Limits saved.");
+        setStatus("Weekly & monthly budgets saved.");
       } catch (err) {
         console.error("Save limits failed:", err);
-        setStatus(`Error saving limits: ${err.message}`, true);
+        setStatus(`Error saving budgets: ${err.message}`, true);
       } finally {
         saveLimitsBtn.disabled = false;
       }
@@ -790,8 +846,8 @@
 
     refreshBtn.addEventListener("click", loadData);
     saveLimitsBtn.addEventListener("click", saveLimits);
-    yearFilter.addEventListener("change", renderDashboard);
-    monthFilter.addEventListener("change", renderDashboard);
+    cycleFilter.addEventListener("change", renderDashboard);
+    weekFilter.addEventListener("change", renderDashboard);
     currencyFilter.addEventListener("change", renderDashboard);
 
     loadData();
