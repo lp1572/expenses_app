@@ -196,7 +196,25 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .field input { width: 100%; }
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .money-prefix {
+      position: absolute;
+      left: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.92rem;
+      pointer-events: none;
+      user-select: none;
+    }
+    .money-input {
+      width: 100%;
+      padding-left: 28px !important;
+      font-variant-numeric: tabular-nums;
+    }
     .table-wrap {
       background: var(--card);
       border: 1px solid var(--card-border);
@@ -309,24 +327,35 @@
       <div class="limits-grid">
         <div class="field">
           <label for="weeklyCrcInput">Weekly Budget — CRC (Email Alarm)</label>
-          <input id="weeklyCrcInput" type="number" step="any" min="0" placeholder="0" />
+          <div class="money-input-wrap">
+            <span class="money-prefix">₡</span>
+            <input id="weeklyCrcInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
+          </div>
         </div>
         <div class="field">
           <label for="weeklyUsdInput">Weekly Budget — USD (Email Alarm)</label>
-          <input id="weeklyUsdInput" type="number" step="any" min="0" placeholder="0" />
+          <div class="money-input-wrap">
+            <span class="money-prefix">$</span>
+            <input id="weeklyUsdInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
+          </div>
         </div>
         <div class="field">
           <label for="monthlyCrcInput">Monthly Budget — CRC (Email Alarm)</label>
-          <input id="monthlyCrcInput" type="number" step="any" min="0" placeholder="0" />
+          <div class="money-input-wrap">
+            <span class="money-prefix">₡</span>
+            <input id="monthlyCrcInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
+          </div>
         </div>
         <div class="field">
           <label for="monthlyUsdInput">Monthly Budget — USD (Email Alarm)</label>
-          <input id="monthlyUsdInput" type="number" step="any" min="0" placeholder="0" />
+          <div class="money-input-wrap">
+            <span class="money-prefix">$</span>
+            <input id="monthlyUsdInput" class="money-input" type="text" inputmode="decimal" placeholder="0.00" />
+          </div>
         </div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+      <div>
         <button id="saveLimitsBtn" type="button">Save Budgets</button>
-        <span style="font-size:0.84rem; color:#9ca3af;">Set weekly and monthly budgets in CRC and/or USD. When spend hits or exceeds a budget, your email alarm triggers.</span>
       </div>
     </div>
 
@@ -469,6 +498,24 @@
       })}`;
     }
 
+    function formatMoneyNumberOnly(amount) {
+      return Number(amount || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function bindMoneyInput(inputEl) {
+      inputEl.addEventListener("focus", () => {
+        const num = parseNumber(inputEl.value);
+        inputEl.value = num === 0 ? "" : String(num);
+      });
+      inputEl.addEventListener("blur", () => {
+        const num = parseNumber(inputEl.value);
+        inputEl.value = formatMoneyNumberOnly(num);
+      });
+    }
+
     function populateCycleDropdown(txs) {
       const prevCycle = cycleFilter.value || "ALL";
 
@@ -492,7 +539,6 @@
       if (prevCycle !== "ALL" && Array.from(cycleFilter.options).some((o) => o.value === prevCycle)) {
         cycleFilter.value = prevCycle;
       } else if (sortedKeys.length > 0 && prevCycle === "ALL") {
-        // Default to latest cycle for clean monthly budget tracking while keeping All Cycles accessible
         cycleFilter.value = sortedKeys[0];
       }
     }
@@ -763,10 +809,10 @@
         monthlyCrc: parseNumber(limits.monthlyCrc ?? limits.monthly_crc ?? 0),
         monthlyUsd: parseNumber(limits.monthlyUsd ?? limits.monthly_usd ?? 0)
       };
-      document.getElementById("weeklyCrcInput").value = currentLimits.weeklyCrc || "";
-      document.getElementById("weeklyUsdInput").value = currentLimits.weeklyUsd || "";
-      document.getElementById("monthlyCrcInput").value = currentLimits.monthlyCrc || "";
-      document.getElementById("monthlyUsdInput").value = currentLimits.monthlyUsd || "";
+      document.getElementById("weeklyCrcInput").value = formatMoneyNumberOnly(currentLimits.weeklyCrc);
+      document.getElementById("weeklyUsdInput").value = formatMoneyNumberOnly(currentLimits.weeklyUsd);
+      document.getElementById("monthlyCrcInput").value = formatMoneyNumberOnly(currentLimits.monthlyCrc);
+      document.getElementById("monthlyUsdInput").value = formatMoneyNumberOnly(currentLimits.monthlyUsd);
     }
 
     async function loadData() {
@@ -842,6 +888,10 @@
       } finally {
         saveLimitsBtn.disabled = false;
       }
+    }
+
+    for (const id of ["weeklyCrcInput", "weeklyUsdInput", "monthlyCrcInput", "monthlyUsdInput"]) {
+      bindMoneyInput(document.getElementById(id));
     }
 
     refreshBtn.addEventListener("click", loadData);
