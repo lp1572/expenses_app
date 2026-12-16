@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAC Card 8835 — Spend Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    select, input, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+    button {
+      background: var(--accent);
+      color: #062033;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .big-num {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input { width: 100%; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      background: var(--card-2);
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BAC Card •••• <span id="cardNum">8835</span></h1>
+        <div class="sub">Monthly &amp; Quarterly Spend Tracker + Limit Alarms</div>
+      </div>
+      <div class="controls">
+        <select id="periodType">
+          <option value="month" selected>Filter by Month</option>
+          <option value="quarter">Filter by Quarter</option>
+          <option value="all">All Transactions</option>
+        </select>
+        <select id="periodValue"></select>
+        <button id="refreshBtn" class="secondary">Refresh</button>
+      </div>
+    </header>
+
+    <div id="statusMsg" class="status">Loading transactions...</div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">CRC Spend (<span id="crcPeriodLabel">Current Month</span>)</div>
+        <div class="big-num" id="crcTotal">₡0.00</div>
+        <div class="bar-bg"><div id="crcBar" class="bar-fill"></div></div>
+        <div class="meta-row">
+          <span id="crcLimitText">Limit: None</span>
+          <span id="crcPctText">0%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">USD Spend (<span id="usdPeriodLabel">Current Month</span>)</div>
+        <div class="big-num" id="usdTotal">$0.00</div>
+        <div class="bar-bg"><div id="usdBar" class="bar-fill"></div></div>
+        <div class="meta-row">
+          <span id="usdLimitText">Limit: None</span>
+          <span id="usdPctText">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="card-title">Spend Limit Alarms (0 = Disabled)</div>
+      <div class="limits-grid">
+        <div class="field">
+          <label for="mCRC">Monthly Limit (CRC)</label>
+          <input type="number" id="mCRC" min="0" step="1000" />
+        </div>
+        <div class="field">
+          <label for="mUSD">Monthly Limit (USD)</label>
+          <input type="number" id="mUSD" min="0" step="10" />
+        </div>
+        <div class="field">
+          <label for="qCRC">Quarterly Limit (CRC)</label>
+          <input type="number" id="qCRC" min="0" step="5000" />
+        </div>
+        <div class="field">
+          <label for="qUSD">Quarterly Limit (USD)</label>
+          <input type="number" id="qUSD" min="0" step="25" />
+        </div>
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;">
+        <button id="saveLimitsBtn">Save Limits to Sheet</button>
+        <span id="saveMsg" class="sub"></span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Merchant</th>
+            <th>Location</th>
+            <th>Type</th>
+            <th class="num">Amount</th>
+            <th>Auth</th>
+            <th>Ref</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Replace this string with your copied Apps Script Web app URL ending in /exec
+    const API_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+    let state = {
+      transactions: [],
+      limits: {}
+    };
+
+    const periodTypeEl = document.getElementById("periodType");
+    const periodValueEl = document.getElementById("periodValue");
+    const statusMsgEl = document.getElementById("statusMsg");
+    const saveMsgEl = document.getElementById("saveMsg");
+
+    function getQuarterKey(dateStr) {
+      const [y, m] = dateStr.split("-").map(Number);
+      if (!y || !m) return "";
+      return `${y}-Q${Math.ceil(m / 3)}`;
+    }
+
+    function getMonthKey(dateStr) {
+      const [y, m] = dateStr.split("-").map(Number);
+      if (!y || !m) return "";
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+
+    function formatMoney(currency, amount) {
+      const num = Number(amount || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return currency === "USD" ? `$${num}` : `₡${num}`;
+    }
+
+    function populatePeriodOptions() {
+      const type = periodTypeEl.value;
+      const now = new Date();
+      const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const curQuarter = `${now.getFullYear()}-Q${Math.ceil((now.getMonth() + 1) / 3)}`;
+
+      const keys = new Set();
+      if (type === "month") keys.add(curMonth);
+      if (type === "quarter") keys.add(curQuarter);
+
+      state.transactions.forEach(t => {
+        if (!t.date) return;
+        if (type === "month") keys.add(getMonthKey(t.date));
+        if (type === "quarter") keys.add(getQuarterKey(t.date));
+      });
+
+      const sorted = Array.from(keys).filter(Boolean).sort().reverse();
+      periodValueEl.style.display = type === "all" ? "none" : "inline-block";
+      periodValueEl.innerHTML = sorted.map(k => `<option value="${k}">${k}</option>`).join("");
+
+      if (type === "month" && sorted.includes(curMonth)) periodValueEl.value = curMonth;
+      if (type === "quarter" && sorted.includes(curQuarter)) periodValueEl.value = curQuarter;
+    }
+
+    function updateBar(barEl, limitTextEl, pctTextEl, spent, limit, currency) {
+      const numLimit = Number(limit || 0);
+      if (numLimit <= 0) {
+        barEl.style.width = "0%";
+        barEl.className = "bar-fill";
+        limitTextEl.textContent = "Limit: Disabled (0)";
+        pctTextEl.textContent = "—";
+        return;
+      }
+      const pct = (spent / numLimit) * 100;
+      barEl.style.width = `${Math.min(pct, 100)}%`;
+      barEl.className = "bar-fill" + (pct >= 100 ? " danger" : pct >= 80 ? " warn" : "");
+      limitTextEl.textContent = `Limit: ${formatMoney(currency, numLimit)}`;
+      pctTextEl.textContent = `${pct.toFixed(0)}%`;
+    }
+
+    function render() {
+      const type = periodTypeEl.value;
+      const selected = periodValueEl.value;
+
+      const filtered = state.transactions.filter(t => {
+        if (!t.date) return false;
+        if (type === "all") return true;
+        if (type === "month") return getMonthKey(t.date) === selected;
+        if (type === "quarter") return getQuarterKey(t.date) === selected;
+        return true;
+      });
+
+      let crcSpent = 0;
+      let usdSpent = 0;
+      filtered.forEach(t => {
+        if (String(t.type).toUpperCase() === "COMPRA") {
+          if (t.currency === "CRC") crcSpent += Number(t.amount || 0);
+          if (t.currency === "USD") usdSpent += Number(t.amount || 0);
+        }
+      });
+
+      const labelText = type === "all" ? "All Time" : selected;
+      document.getElementById("crcPeriodLabel").textContent = labelText;
+      document.getElementById("usdPeriodLabel").textContent = labelText;
+      document.getElementById("crcTotal").textContent = formatMoney("CRC", crcSpent);
+      document.getElementById("usdTotal").textContent = formatMoney("USD", usdSpent);
+
+      const mCRC = Number(state.limits.MONTHLY_LIMIT_CRC || 0);
+      const mUSD = Number(state.limits.MONTHLY_LIMIT_USD || 0);
+      const qCRC = Number(state.limits.QUARTERLY_LIMIT_CRC || 0);
+      const qUSD = Number(state.limits.QUARTERLY_LIMIT_USD || 0);
+
+      const activeCRC = type === "quarter" ? qCRC : mCRC;
+      const activeUSD = type === "quarter" ? qUSD : mUSD;
+
+      updateBar(
+        document.getElementById("crcBar"),
+        document.getElementById("crcLimitText"),
+        document.getElementById("crcPctText"),
+        crcSpent,
+        type === "all" ? 0 : activeCRC,
+        "CRC"
+      );
+      updateBar(
+        document.getElementById("usdBar"),
+        document.getElementById("usdLimitText"),
+        document.getElementById("usdPctText"),
+        usdSpent,
+        type === "all" ? 0 : activeUSD,
+        "USD"
+      );
+
+      const tbody = document.getElementById("txBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color: var(--muted); text-align: center; padding: 20px;">No transactions found for this period.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td>${t.time || ""}</td>
+          <td>${t.merchant}</td>
+          <td>${t.location || ""}</td>
+          <td>${t.type}</td>
+          <td class="num">${formatMoney(t.currency, t.amount)}</td>
+          <td>${t.auth || ""}</td>
+          <td>${t.ref || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadData() {
+      if (!API_URL || API_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
+        statusMsgEl.textContent = "Paste your Apps Script Web app URL into API_URL inside index.html first.";
+        return;
+      }
+      statusMsgEl.textContent = "Syncing data from Google Sheets...";
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        state.transactions = data.transactions || [];
+        state.limits = data.limits || {};
+
+        document.getElementById("cardNum").textContent = data.card || "8835";
+        document.getElementById("mCRC").value = state.limits.MONTHLY_LIMIT_CRC ?? 0;
+        document.getElementById("mUSD").value = state.limits.MONTHLY_LIMIT_USD ?? 0;
+        document.getElementById("qCRC").value = state.limits.QUARTERLY_LIMIT_CRC ?? 0;
+        document.getElementById("qUSD").value = state.limits.QUARTERLY_LIMIT_USD ?? 0;
+
+        populatePeriodOptions();
+        render();
+        statusMsgEl.textContent = `Loaded ${state.transactions.length} transactions.`;
+      } catch (err) {
+        statusMsgEl.textContent = `Error loading data: ${err.message}`;
+      }
+    }
+
+    async function saveLimits() {
+      saveMsgEl.textContent = "Saving...";
+      const params = new URLSearchParams({
+        action: "updateLimits",
+        mCRC: document.getElementById("mCRC").value || 0,
+        mUSD: document.getElementById("mUSD").value || 0,
+        qCRC: document.getElementById("qCRC").value || 0,
+        qUSD: document.getElementById("qUSD").value || 0
+      });
+      try {
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+        state.limits = data.limits || {};
+        render();
+        saveMsgEl.textContent = "Saved to Config tab!";
+      } catch (err) {
+        saveMsgEl.textContent = `Save failed: ${err.message}`;
+      }
+    }
+
+    periodTypeEl.addEventListener("change", () => {
+      populatePeriodOptions();
+      render();
+    });
+    periodValueEl.addEventListener("change", render);
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+    document.getElementById("saveLimitsBtn").addEventListener("click", saveLimits);
+
+    loadData();
+  </script>
+</body>
+</html>
